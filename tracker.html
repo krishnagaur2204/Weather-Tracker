@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+
+<body>
+
+<h1>Weather Tracker</h1>
+
+<button id="btn">Get Weather</button>
+
+<p id="loader">Loading weather...</p>
+
+<div class="container">
+<div class="card" id="Noida">Noida</div>
+<div class="card" id="Delhi">Delhi</div>
+<div class="card" id="Punjab">Punjab</div>
+</div>
+
+<script>
+
+let btn = document.querySelector("#btn")
+let loader = document.querySelector("#loader")
+
+btn.addEventListener("click", getWeather)
+
+function getEmoji(code){
+
+if(code === 0) return "☀️"
+if(code <= 3) return "⛅"
+if(code <= 48) return "☁️"
+if(code <= 67) return "🌧️"
+if(code <= 77) return "❄️"
+return "🌦️"
+
+}
+
+function getWeather(){
+
+loader.style.display="block"
+
+let noida = fetch("https://api.open-meteo.com/v1/forecast?latitude=28.57&longitude=77.32&current_weather=true")
+let delhi = fetch("https://api.open-meteo.com/v1/forecast?latitude=28.61&longitude=77.23&current_weather=true")
+let punjab = fetch("https://api.open-meteo.com/v1/forecast?latitude=30.90&longitude=75.85&current_weather=true")
+
+Promise.all([noida,delhi,punjab])
+
+.then(responses => Promise.all(responses.map(r=>r.json())))
+
+.then(data => {
+
+loader.style.display="none"
+
+let [noidaData, delhiData, punjabData] = data
+
+updateCard("Noida",noidaData)
+updateCard("Delhi",delhiData)
+updateCard("Punjab",punjabData)
+
+})
+
+.catch(err=>{
+loader.style.display="none"
+alert("Failed to fetch weather")
+console.log(err)
+})
+
+}
+
+function updateCard(city,data){
+
+let temp = data.current_weather.temperature
+let code = data.current_weather.weathercode
+let emoji = getEmoji(code)
+
+document.getElementById(city).innerHTML=`
+<h2>${city}</h2>
+<div class="emoji">${emoji}</div>
+<div class="temp">${temp}°C</div>
+`
+}
+
+</script>
+
+</body>
+</html>
